@@ -1,18 +1,17 @@
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
-import {
-  createFilter,
-  defineConfig,
-  loadEnv,
-  type Plugin,
-  transformWithOxc,
-} from 'vite';
+import { createFilter, loadEnv, type Plugin, transformWithOxc } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   setEnv(mode);
   return {
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/setupTests.ts'],
+    },
     resolve: {
       tsconfigPaths: true,
     },

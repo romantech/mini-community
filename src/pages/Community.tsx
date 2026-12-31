@@ -6,6 +6,7 @@ import {
   getPostById,
   getPosts,
 } from 'modules/community/community.thunk';
+import { clearSelectedPost } from 'modules/community/community.slice';
 import { useAppDispatch } from 'modules/store';
 import Loading from 'components/common/Loading';
 import { useSelector } from 'react-redux';
@@ -41,10 +42,8 @@ export default function Community() {
       dispatch(getCategories()); // 카테고리 목록 GET
     } else if (composeMatch) {
       dispatch(getCategories());
-    } else if (post_id) {
-      dispatch(getPostById({ id: Number(post_id) })); // 선택한 포스트 정보 GET
     }
-  }, [dispatch, listMatch, composeMatch, post_id, page]);
+  }, [dispatch, listMatch, composeMatch, page]);
 
   const fetchPostsByPage = useCallback(() => {
     if (page !== 1 && morePage) dispatch(getPosts({ page })); // 2번째 페이지~
@@ -57,6 +56,15 @@ export default function Community() {
   useEffect(() => {
     fetchByRoute();
   }, [fetchByRoute]);
+
+  useEffect(() => {
+    if (!post_id) return;
+
+    dispatch(getPostById({ id: Number(post_id) }));
+    return () => {
+      dispatch(clearSelectedPost());
+    };
+  }, [dispatch, post_id]);
 
   useEffect(() => {
     if (rootMatch) navigate(siteUrl.community.list);

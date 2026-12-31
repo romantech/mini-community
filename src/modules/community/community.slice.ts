@@ -9,7 +9,9 @@ import {
 
 interface CommunityState {
   posts: Post[];
-  selectedPost: Post | null;
+  // undefined는 조회 전·진행 중, null은 조회가 끝났지만 표시할 글이 없는 경우
+  selectedPost: Post | null | undefined;
+  postRequestId: string | null;
   likedPostId: Array<Post['id']>;
   page: number;
   morePage: boolean;
@@ -42,7 +44,8 @@ const initialDraft: Draft = {
 
 const initialState: CommunityState = {
   posts: [],
-  selectedPost: null,
+  selectedPost: undefined,
+  postRequestId: null,
   likedPostId: [],
   page: 1,
   morePage: true,
@@ -79,7 +82,9 @@ const communitySlice = createSlice({
       state.draft = { ...state.draft, ...payload };
     },
     clearSelectedPost: state => {
-      state.selectedPost = null;
+      if (state.postRequestId) state.loading = false;
+      state.selectedPost = undefined;
+      state.postRequestId = null;
     },
     clearDraft: state => {
       state.draft = initialState.draft;
@@ -114,18 +119,22 @@ const communitySlice = createSlice({
       })
 
       // 1개 포스트 정보 GET
-      .addCase(getPostById.pending, state => {
+      .addCase(getPostById.pending, (state, { meta }) => {
+        state.postRequestId = meta.requestId;
+        state.selectedPost = undefined;
         state.loading = true;
       })
-      .addCase(
-        getPostById.fulfilled,
-        (state, { payload }: PayloadAction<Post[]>) => {
-          state.loading = false;
-          state.error = null;
-          state.selectedPost = payload.at(0) ?? null;
-        },
-      )
-      .addCase(getPostById.rejected, (state, { error }) => {
+      .addCase(getPostById.fulfilled, (state, { payload, meta }) => {
+        if (state.postRequestId !== meta.requestId) return;
+        state.postRequestId = null;
+        state.loading = false;
+        state.error = null;
+        state.selectedPost = payload.at(0) ?? null;
+      })
+      .addCase(getPostById.rejected, (state, { error, meta }) => {
+        if (state.postRequestId !== meta.requestId) return;
+        state.postRequestId = null;
+        state.selectedPost = null;
         state.error = error;
         state.loading = false;
       })

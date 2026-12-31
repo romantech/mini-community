@@ -15,8 +15,6 @@ import InteractiveStat from 'components/community/InteractiveStat';
 import { useAppDispatch } from 'modules/store';
 import NotFound from 'components/common/NotFound';
 import { patchPostData } from 'modules/community/community.thunk';
-import { clearSelectedPost } from 'modules/community/community.slice';
-import useMounted from 'hooks/useMounted';
 
 export default function PostDetail() {
   const dispatch = useAppDispatch();
@@ -24,22 +22,13 @@ export default function PostDetail() {
   const post = useSelector(selectPost);
   const loading = useSelector(selectLoading);
 
-  const mounted = useMounted();
-  const showNotFound = !loading && mounted;
+  const showNotFound = post === null;
 
   useEffect(() => {
     if (post) {
       dispatch(patchPostData({ id: post.id, viewCount: post.viewCount + 1 }));
     }
   }, [dispatch, post]);
-
-  useEffect(() => {
-    return () => {
-      dispatch(clearSelectedPost());
-      // 1번 포스트 열람 -> 리스트 -> 2번 포스트를 열람할 때
-      // 2번 포스트 정보를 불러오기 전 1번 포스트가 잠깐 보이므로 selectedPost 상태 비우기
-    };
-  }, [dispatch]);
 
   let imageList;
   if (post?.imageUrl?.length) {
