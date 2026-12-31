@@ -16,7 +16,6 @@ import { useAppDispatch } from 'modules/store';
 import NotFound from 'components/common/NotFound';
 import { patchPostData } from 'modules/community/community.thunk';
 import { clearSelectedPost } from 'modules/community/community.slice';
-import useMounted from 'hooks/useMounted';
 
 export default function PostDetail() {
   const dispatch = useAppDispatch();
@@ -24,8 +23,7 @@ export default function PostDetail() {
   const post = useSelector(selectPost);
   const loading = useSelector(selectLoading);
 
-  const mounted = useMounted();
-  const showNotFound = !loading && mounted;
+  const showNotFound = post === null;
 
   useEffect(() => {
     if (post) {
